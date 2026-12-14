@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>AREA 51</title>
+<style>
+:root{
+  --bg:#101318; --panel:#1b2029; --panel2:#232a36; --line:#39424f;
+  --blue:#258bff; --blue2:#6fc3ff; --red:#ff4d5a; --gray:#555d68;
+  --gold:#e8c547; --purple:#b26bff; --green:#2fe08a; --cyan:#35e0e6;
+  --text:#eef3f8; --sub:#9fb0c0; --app-h:100svh;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body{background:
+  linear-gradient(rgba(37,139,255,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(37,139,255,.05) 1px,transparent 1px),
+  radial-gradient(900px 500px at 50% -10%,#1d2a3d 0%,var(--bg) 60%);
+  background-size:34px 34px,34px 34px,100% 100%}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;min-height:36px}
+#app{height:var(--app-h);max-width:680px;margin:0 auto;display:flex;flex-direction:column;
+  padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:flex}
+#scr-game{overflow:hidden}
+
+/* ---------- title ---------- */
+.logo-wrap{text-align:center;padding:4vh 0 1vh}
+.logo-sub{letter-spacing:.55em;font-size:11px;color:var(--cyan);font-weight:700}
+.logo{font-size:clamp(58px,17vw,104px);font-weight:900;letter-spacing:.04em;line-height:1;margin:6px 0 2px;
+  font-family:"Arial Black","Hiragino Kaku Gothic ProN",sans-serif;
+  text-shadow:0 0 24px rgba(37,139,255,.55),0 0 60px rgba(37,139,255,.25)}
+.logo .n{color:var(--red);text-shadow:0 0 24px rgba(255,77,90,.6)}
+.catch{font-size:clamp(16px,4.6vw,22px);font-weight:800;letter-spacing:.28em;color:var(--gold)}
+.title-stats{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);padding:6px 12px;font-size:12px;color:var(--sub);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.chip b{color:var(--text);font-size:14px}
+.menu{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.menu-btn{display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(90deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-left:4px solid var(--blue);padding:14px 16px;min-height:64px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  transition:transform .08s,border-color .15s}
+.menu-btn:active{transform:scale(.985)}
+.menu-btn .t{font-size:20px;font-weight:900;letter-spacing:.12em}
+.menu-btn .d{font-size:12px;color:var(--sub);margin-top:2px}
+.menu-btn .arr{margin-left:auto;color:var(--blue2);font-size:20px;font-weight:900}
+.menu-btn.red{border-left-color:var(--red)} .menu-btn.red .arr{color:var(--red)}
+.menu-btn.gold{border-left-color:var(--gold)} .menu-btn.gold .arr{color:var(--gold)}
+.menu-btn.green{border-left-color:var(--green)} .menu-btn.green .arr{color:var(--green)}
+.menu-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-row .menu-btn{min-height:56px;padding:10px 14px}
+.menu-row .t{font-size:15px}
+.how-mini{margin-top:14px;background:rgba(27,32,41,.75);border:1px solid var(--line);padding:12px 14px;font-size:13px;line-height:1.75;color:var(--sub)}
+.how-mini b{color:var(--text)} .how-mini .b{color:var(--blue2);font-weight:800} .how-mini .r{color:var(--red);font-weight:800}
+
+/* ---------- generic panels / headers ---------- */
+.head{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
+.head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.14em}
+.back-btn{background:var(--panel);border:1px solid var(--line);padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:12px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.panel h3{margin:0 0 10px;font-size:15px;letter-spacing:.1em}
+.big-btn{display:block;width:100%;background:linear-gradient(90deg,#1470d6,var(--blue));color:#fff;font-weight:900;
+  font-size:19px;letter-spacing:.16em;padding:16px;min-height:58px;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  box-shadow:0 0 22px rgba(37,139,255,.35)}
+.big-btn:active{transform:scale(.99)}
+.big-btn.ghost{background:var(--panel2);box-shadow:none;border:1px solid var(--line)}
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.diff-card{background:var(--panel);border:2px solid var(--line);padding:14px 8px;text-align:center;min-height:96px}
+.diff-card .t{font-weight:900;font-size:17px;letter-spacing:.08em}
+.diff-card .d{font-size:11px;color:var(--sub);line-height:1.6;margin-top:6px}
+.diff-card.sel{border-color:var(--blue);background:#16283f;box-shadow:0 0 16px rgba(37,139,255,.35)}
+.diff-card[data-diff="easy"].sel{border-color:var(--green);background:#12291e;box-shadow:0 0 16px rgba(47,224,138,.3)}
+.diff-card[data-diff="hard"].sel{border-color:var(--red);background:#33161b;box-shadow:0 0 16px rgba(255,77,90,.35)}
+.rule-list{font-size:13.5px;line-height:1.9;color:var(--sub);margin:0;padding-left:1.2em}
+.rule-list b{color:var(--text)}
+.dot{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(255,255,255,.35)}
+
+/* campaign */
+.stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);padding:12px;text-align:left;min-height:104px}
+.stage .no{font-size:11px;color:var(--gold);font-weight:900;letter-spacing:.2em}
+.stage .nm{font-weight:900;font-size:16px;margin:3px 0}
+.stage .ds{font-size:11.5px;color:var(--sub);line-height:1.55}
+.stage.locked{opacity:.42;border-left-color:var(--gray)}
+.stage.cleared{border-left-color:var(--green)}
+.stage .badge{float:right;font-size:11px;font-weight:900;color:var(--green)}
+
+/* record / settings */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:12px 6px;text-align:center}
+.stat .v{font-size:24px;font-weight:900}
+.stat .k{font-size:11px;color:var(--sub);margin-top:2px}
+.hist-row{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #2a313d;font-size:13px}
+.hist-row:last-child{border-bottom:none}
+.win{color:var(--blue2);font-weight:900}.lose{color:var(--red);font-weight:900}.draw{color:var(--gold);font-weight:900}
+.title-row{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #2a313d;font-size:14px}
+.title-row:last-child{border-bottom:none}
+.title-row .cond{color:var(--sub);font-size:12px}
+.title-row.locked{opacity:.45}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #2a313d}
+.set-row:last-child{border-bottom:none}
+.set-row .t{font-weight:800}.set-row .d{font-size:12px;color:var(--sub);margin-top:2px}
+.toggle{width:64px;height:36px;flex:none;background:#2a313d;border:1px solid var(--line);position:relative;font-weight:900;font-size:12px;color:var(--sub)}
+.toggle.on{background:#14406e;border-color:var(--blue);color:#fff}
+.danger-btn{width:100%;background:#33161b;border:1px solid var(--red);color:#ffb3ba;font-weight:800;padding:13px;min-height:48px}
+
+/* ---------- game ---------- */
+.hud{display:flex;align-items:stretch;gap:8px}
+.hud-box{background:var(--panel);border:1px solid var(--line);padding:6px 10px;text-align:center;flex:1;min-width:0}
+.hud-box .k{font-size:10px;color:var(--sub);letter-spacing:.14em;font-weight:700}
+.hud-box .v{font-size:21px;font-weight:900;line-height:1.15}
+.hud-box.me{border-top:3px solid var(--blue)} .hud-box.me .v{color:var(--blue2)}
+.hud-box.ai{border-top:3px solid var(--red)} .hud-box.ai .v{color:var(--red)}
+.hud-box.turn .v{color:var(--gold)}
+.icon-btn{flex:none;width:46px;background:var(--panel);border:1px solid var(--line);font-size:19px;font-weight:900}
+.terr-bar{display:flex;height:10px;margin:8px 0 0;border:1px solid var(--line);background:#2a313d;overflow:hidden}
+.terr-bar .p{background:linear-gradient(90deg,#1470d6,var(--blue2));transition:width .35s}
+.terr-bar .a{background:linear-gradient(90deg,var(--red),#ff8a93);margin-left:auto;transition:width .35s}
+.energy-row{display:flex;align-items:center;gap:8px;margin:8px 0 0;background:var(--panel);border:1px solid var(--line);padding:7px 10px}
+.energy-row .k{font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
+.pips{display:flex;gap:3px;flex:1}
+.pip{height:14px;flex:1;background:#2a313d;transform:skewX(-14deg)}
+.pip.on{background:linear-gradient(180deg,#ffe27a,var(--gold));box-shadow:0 0 7px rgba(232,197,71,.6)}
+.energy-row .regen{font-size:11px;color:var(--sub);white-space:nowrap}
+.energy-row .regen b{color:var(--green)}
+#board-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0 4px}
+#status-line{display:flex;justify-content:space-between;gap:8px;margin-top:8px;background:rgba(27,32,41,.75);
+  border:1px solid var(--line);padding:7px 10px;font-size:12px;color:var(--sub);font-weight:700}
+#status-line b{color:var(--text)}
+#board{display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:2px;
+  width:min(96vw,540px,calc(var(--app-h) - 326px));min-width:250px;aspect-ratio:1;
+  background:#0a0d11;padding:5px;border:1px solid var(--line);
+  box-shadow:0 0 0 1px #000,0 0 34px rgba(37,139,255,.14) inset}
+.cell{position:relative;border:1px solid rgba(255,255,255,.07);background:#262d38;padding:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;font-weight:900;
+  font-size:clamp(10px,3.4vw,16px);color:rgba(255,255,255,.92);touch-action:manipulation}
+.cell.neutral{background:linear-gradient(145deg,#333b47,#262d38)}
+.cell.armor{background:repeating-linear-gradient(45deg,#2c333f 0 5px,#39424f 5px 10px);color:#c7d2de}
+.cell.p{background:linear-gradient(145deg,#2f9bff,#1463c4);box-shadow:inset 0 0 9px rgba(111,195,255,.65)}
+.cell.a{background:linear-gradient(145deg,#ff6470,#c41f30);box-shadow:inset 0 0 9px rgba(255,138,147,.55)}
+.cell .cost{position:absolute;right:1px;bottom:0;font-size:9px;font-weight:900;color:#0b0e13;
+  background:var(--gold);padding:0 3px;line-height:1.35;border-radius:2px}
+.cell.can{outline:2px solid var(--gold);outline-offset:-2px;cursor:pointer;z-index:1;animation:pulse 1.15s ease-in-out infinite}
+.cell.can:hover{filter:brightness(1.3)}
+.cell.can.steal{outline-color:#ff8a93}
+.cell.radar-hl{box-shadow:inset 0 0 0 2px var(--cyan),inset 0 0 12px rgba(53,224,230,.8)}
+.cell.just{animation:pop .45s ease-out;z-index:2}
+.cell.shake{animation:shake .3s}
+.cell .ic{pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.cell.sp-energy .ic{color:var(--green)} .cell.sp-command .ic{color:var(--gold)}
+.cell.sp-defense .ic{color:var(--purple)} .cell.sp-radar .ic{color:var(--cyan)}
+.cell.p .ic,.cell.a .ic{color:#fff}
+.cell.hq{outline:2px solid #fff;outline-offset:-2px}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+@keyframes pop{0%{transform:scale(1.45);filter:brightness(2.4)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#info-line{min-height:40px;background:rgba(27,32,41,.9);border:1px solid var(--line);border-left:4px solid var(--cyan);
+  padding:7px 10px;font-size:13px;line-height:1.45;display:flex;align-items:center}
+#info-line b{color:var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sub);padding:6px 2px 0}
+.legend .ic{font-weight:900}
+.game-controls{display:flex;gap:10px;padding-top:8px}
+#end-turn{flex:1;background:linear-gradient(90deg,#b8860b,var(--gold));color:#171106;font-weight:900;font-size:18px;
+  letter-spacing:.1em;padding:14px;min-height:56px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#end-turn:disabled{opacity:.45}
+/* 獲得できるマスが無いとき（エネルギー0／最安コストにも足りないとき）の発光。
+   clip-pathで外側のbox-shadowが切り取られてしまうため、内側の光と明るさの
+   脈動で光らせる（位置・大きさは変えず、タップしやすさを保つ）。 */
+#end-turn.urge{animation:urge .9s ease-in-out infinite;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),inset 0 0 26px rgba(255,255,255,.55)}
+@keyframes urge{
+  0%,100%{filter:brightness(1.05) drop-shadow(0 0 3px rgba(232,197,71,.45));
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 0 12px rgba(255,255,255,.2)}
+  50%{filter:brightness(1.45) drop-shadow(0 0 18px rgba(232,197,71,1));
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 32px rgba(255,255,255,.75)}
+}
+#phase-label{flex:none;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);
+  padding:0 14px;font-weight:900;font-size:13px;letter-spacing:.08em;color:var(--blue2);min-height:56px}
+#phase-label.ai{color:var(--red)}
+
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(6,8,11,.82);display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:50;backdrop-filter:blur(3px)}
+.overlay.active{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);width:100%;max-width:460px;max-height:92%;overflow-y:auto;
+  padding:22px 20px;text-align:center;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.result-word{font-size:56px;font-weight:900;letter-spacing:.1em;line-height:1.05;
+  font-family:"Arial Black",sans-serif}
+.result-word.win{color:var(--blue2);text-shadow:0 0 30px rgba(37,139,255,.8)}
+.result-word.lose{color:var(--red);text-shadow:0 0 30px rgba(255,77,90,.8)}
+.result-word.draw{color:var(--gold);text-shadow:0 0 30px rgba(232,197,71,.7)}
+.result-reason{color:var(--sub);font-size:14px;margin:8px 0 16px;line-height:1.6}
+.result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.result-grid .stat .v{font-size:20px}
+.sheet .big-btn{margin-top:10px}
+.new-best{color:var(--gold);font-weight:900;letter-spacing:.14em;margin-bottom:8px;animation:pulse 1s infinite}
+.pause-title{font-size:24px;font-weight:900;letter-spacing:.2em;margin-bottom:14px}
+@media (max-height:700px){
+  .legend{display:none}
+  #board{width:min(96vw,540px,calc(var(--app-h) - 296px))}
+  #info-line{min-height:34px;font-size:12px}
+  .hud-box .v{font-size:18px}
+  .logo-wrap{padding-top:1.5vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .cell.can,.new-best,#end-turn.urge{animation:none}
+  .cell.just{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== TITLE ===== -->
+  <section class="screen active" id="scr-title">
+    <div class="logo-wrap">
+      <div class="logo-sub">TERRITORY WARFARE</div>
+      <div class="logo">AREA <span class="n">51</span></div>
+      <div class="catch">奪え。広げろ。支配しろ。</div>
+      <div class="title-stats" id="title-stats"></div>
+    </div>
+    <nav class="menu">
+      <button class="menu-btn" id="btn-play"><span><span class="t">PLAY</span><div class="d">QUICK GAME ― 20ターンでAIと陣取り勝負</div></span><span class="arr">▶</span></button>
+      <button class="menu-btn gold" id="btn-campaign"><span><span class="t">CAMPAIGN</span><div class="d">全8ステージ ― クリアで次が解放</div></span><span class="arr">▶</span></button>
+      <button class="menu-btn red" id="btn-endless"><span><span class="t">ENDLESS</span><div class="d">本拠地を守り抜け ― 自己ベストに挑戦</div></span><span class="arr">▶</span></button>
+      <button class="menu-btn green" id="btn-daily"><span><span class="t">DAILY</span><div class="d" id="daily-desc">今日のマップ</div></span><span class="arr">▶</span></button>
+      <div class="menu-row">
+        <button class="menu-btn" id="btn-record"><span><span class="t">RECORD</span><div class="d">戦績・称号</div></span><span class="arr">▶</span></button>
+        <button class="menu-btn" id="btn-settings"><span><span class="t">SETTINGS</span><div class="d">サウンド設定</div></span><span class="arr">▶</span></button>
+      </div>
+    </nav>
+    <div class="how-mini">
+      <b>遊び方（30秒）</b><br>
+      ① <span class="b">青い自分の領域</span>に隣り合う、<b>金色に光るマス</b>をタップして奪う（右下の数字＝エネルギー消費）。<br>
+      ② 中立マスは<b>1</b>、<span class="r">赤い敵マス</span>は<b>3</b>、特殊マスは<b>+1</b>。エネルギーが尽きたら「ターン終了」。<br>
+      ③ 20ターン終了時に<b>領域が多い方</b>の勝ち。<span class="r">敵の本拠地 ★</span>を奪えば即勝利！
+    </div>
+  </section>
+
+  <!-- ===== SETUP (quick / endless) ===== -->
+  <section class="screen" id="scr-setup">
+    <div class="head"><button class="back-btn" data-back>◀ 戻る</button><h2 id="setup-title">QUICK GAME</h2></div>
+    <div class="panel">
+      <h3>AIの強さ</h3>
+      <div class="diff-grid" id="diff-grid">
+        <button class="diff-card" data-diff="easy"><div class="t" style="color:var(--green)">EASY</div><div class="d">のんびり拡大<br>特殊マスは後回し</div></button>
+        <button class="diff-card sel" data-diff="normal"><div class="t" style="color:var(--blue2)">NORMAL</div><div class="d">特殊マスを狙い<br>侵攻もしてくる</div></button>
+        <button class="diff-card" data-diff="hard"><div class="t" style="color:var(--red)">HARD</div><div class="d">最効率で拡大<br>重要拠点と本拠地を狙う</div></button>
+      </div>
+      <p id="setup-desc" style="margin:0;color:var(--sub);font-size:13.5px;line-height:1.8"></p>
+    </div>
+    <button class="big-btn" id="btn-start">出撃する ▶</button>
+    <div class="panel" style="margin-top:12px">
+      <h3>ルール</h3>
+      <ul class="rule-list">
+        <li>自分の領域に<b>上下左右で隣り合うマス</b>だけ奪える。光るマスの右下が消費エネルギー。</li>
+        <li>コスト：中立 <b>1</b> ／ 敵マス <b>3</b> ／ 特殊マス <b>+1</b> ／ 要塞マス▦ <b>+1</b> ／ 敵本拠地★ <b>6</b></li>
+        <li>エネルギーは毎ターン <b>+4</b> 回復（最大10）。余りは次ターンに持ち越せる。</li>
+        <li><span style="color:var(--green);font-weight:900">⚡ENERGY</span> 所有中、回復 <b>+1</b>（最大+3）</li>
+        <li><span style="color:var(--gold);font-weight:900">◆COMMAND</span> ポイント <b>5</b>（通常1）。同点判定とスコアで有利</li>
+        <li><span style="color:var(--purple);font-weight:900">⬢DEFENSE</span> 奪うコスト <b>+2</b>、隣の敵マスも <b>+1</b></li>
+        <li><span style="color:var(--cyan);font-weight:900">◎RADAR</span> 周囲3マスの特殊マスが光り、奪うコスト <b>-1</b></li>
+        <li>判定：領域数 → ポイントの順。敵本拠地を奪えば<b>即勝利</b>（奪われれば即敗北）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== CAMPAIGN ===== -->
+  <section class="screen" id="scr-campaign">
+    <div class="head"><button class="back-btn" data-back>◀ 戻る</button><h2>CAMPAIGN</h2></div>
+    <div class="stage-grid" id="stage-grid"></div>
+    <p style="color:var(--sub);font-size:12.5px;line-height:1.7;margin-top:12px">ステージごとにターン数・AI・特殊マスの配置・クリア条件が変わります。クリアすると次のステージが解放されます。進行はこの端末に保存されます。</p>
+  </section>
+
+  <!-- ===== RECORD ===== -->
+  <section class="screen" id="scr-record">
+    <div class="head"><button class="back-btn" data-back>◀ 戻る</button><h2>RECORD</h2></div>
+    <div class="stat-grid" id="record-stats"></div>
+    <div class="panel"><h3>称号</h3><div id="title-list"></div></div>
+    <div class="panel"><h3>最近の戦い</h3><div id="history-list"></div></div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section class="screen" id="scr-settings">
+    <div class="head"><button class="back-btn" data-back>◀ 戻る</button><h2>SETTINGS</h2></div>
+    <div class="panel">
+      <div class="set-row"><div><div class="t">効果音（SE）</div><div class="d">獲得・ボタン・勝敗の音</div></div><button class="toggle" id="tg-se">ON</button></div>
+      <div class="set-row"><div><div class="t">BGM</div><div class="d">作戦中のBGM</div></div><button class="toggle" id="tg-bgm">ON</button></div>
+      <div class="set-row"><div><div class="t">バイブレーション</div><div class="d">特殊マス獲得・勝敗時に振動</div></div><button class="toggle" id="tg-vibe">ON</button></div>
+    </div>
+    <div class="panel">
+      <h3>遊び方</h3>
+      <ul class="rule-list">
+        <li><span class="dot" style="background:var(--blue)"></span>あなた　<span class="dot" style="background:var(--red)"></span>AI　<span class="dot" style="background:var(--gray)"></span>中立</li>
+        <li>光るマスをタップで獲得。右下の数字が消費エネルギーです。</li>
+        <li>特殊マス ⚡◆⬢◎ と要塞▦、本拠地★ の効果はモード選択画面のルール欄にあります。</li>
+        <li>序盤は ⚡ENERGY を取って回復を増やし、中盤は ◆COMMAND と敵の弱い側面を狙うのが定石です。</li>
+      </ul>
+    </div>
+    <button class="danger-btn" id="btn-reset">戦績・進行データをすべて消す</button>
+  </section>
+
+  <!-- ===== GAME ===== -->
+  <section class="screen" id="scr-game">
+    <div class="hud">
+      <div class="hud-box me"><div class="k">YOU 領域</div><div class="v" id="hud-me">5</div></div>
+      <div class="hud-box turn"><div class="k" id="hud-turn-k">TURN</div><div class="v" id="hud-turn">1/20</div></div>
+      <div class="hud-box ai"><div class="k">AI 領域</div><div class="v" id="hud-ai">5</div></div>
+      <button class="icon-btn" id="btn-pause" aria-label="メニュー">≡</button>
+    </div>
+    <div class="terr-bar"><div class="p" id="bar-p" style="width:4%"></div><div class="a" id="bar-a" style="width:4%"></div></div>
+    <div class="energy-row">
+      <span class="k">⚡ ENERGY</span>
+      <div class="pips" id="pips"></div>
+      <span class="regen" id="regen-label">次ターン <b>+4</b></span>
+    </div>
+    <div id="status-line"><span id="status-mode"></span><span id="status-pt"></span><span id="status-sp"></span></div>
+    <div id="board-wrap"><div id="board" role="grid" aria-label="作戦マップ"></div></div>
+    <div id="info-line">光るマスをタップして領域を広げよう。</div>
+    <div class="legend">
+      <span><span class="ic" style="color:var(--green)">⚡</span> ENERGY 回復+1</span>
+      <span><span class="ic" style="color:var(--gold)">◆</span> COMMAND 5pt</span>
+      <span><span class="ic" style="color:var(--purple)">⬢</span> DEFENSE 堅い</span>
+      <span><span class="ic" style="color:var(--cyan)">◎</span> RADAR 割引</span>
+      <span><span class="ic">▦</span> 要塞 +1</span>
+      <span><span class="ic">★</span> 本拠地</span>
+    </div>
+    <div class="game-controls">
+      <div id="phase-label">あなたの番</div>
+      <button id="end-turn">ターン終了 ▶</button>
+    </div>
+  </section>
+</div>
+
+<!-- pause -->
+<div class="overlay" id="ov-pause">
+  <div class="sheet">
+    <div class="pause-title">PAUSE</div>
+    <div class="panel" style="text-align:left;margin-bottom:6px">
+      <div class="set-row"><div class="t">効果音（SE）</div><button class="toggle" id="tg-se2">ON</button></div>
+      <div class="set-row"><div class="t">BGM</div><button class="toggle" id="tg-bgm2">ON</button></div>
+    </div>
+    <button class="big-btn" id="btn-resume">作戦に戻る</button>
+    <button class="big-btn ghost" id="btn-restart">最初からやり直す</button>
+    <button class="big-btn ghost" id="btn-quit">タイトルへ戻る（投了）</button>
+  </div>
+</div>
+
+<!-- result -->
+<div class="overlay" id="ov-result">
+  <div class="sheet">
+    <div class="new-best" id="res-best" style="display:none">★ NEW BEST ★</div>
+    <div class="result-word win" id="res-word">WIN</div>
+    <div class="result-reason" id="res-reason"></div>
+    <div class="result-grid">
+      <div class="stat"><div class="v" id="res-me" style="color:var(--blue2)">0</div><div class="k">あなたの領域</div></div>
+      <div class="stat"><div class="v" id="res-ai" style="color:var(--red)">0</div><div class="k">AIの領域</div></div>
+      <div class="stat"><div class="v" id="res-score" style="color:var(--gold)">0</div><div class="k">スコア</div></div>
+      <div class="stat"><div class="v" id="res-pt">0</div><div class="k">ポイント</div></div>
+      <div class="stat"><div class="v" id="res-sp">0</div><div class="k">特殊マス</div></div>
+      <div class="stat"><div class="v" id="res-time">0:00</div><div class="k">プレイ時間</div></div>
+    </div>
+    <button class="big-btn" id="btn-next" style="display:none">次のステージへ ▶</button>
+    <button class="big-btn" id="btn-retry">もう1回 ▶</button>
+    <button class="big-btn ghost" id="btn-to-title">タイトルへ</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= save ================= */
+var SAVE_KEY="area51_save_v1";
+function defaultSave(){return{
+  stats:{plays:0,wins:0,losses:0,draws:0,best:0,streak:0,bestStreak:0,endlessBest:0,dailyBest:0,dailyDate:""},
+  campaign:{unlocked:1,cleared:[]},
+  settings:{se:true,bgm:true,vibe:true},
+  history:[]
+};}
+var save=defaultSave();
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);
+  save.stats=Object.assign(save.stats,p.stats||{});
+  save.campaign=Object.assign(save.campaign,p.campaign||{});
+  save.settings=Object.assign(save.settings,p.settings||{});
+  save.history=p.history||[];}}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+
+/* ================= audio ================= */
+var AC=null,bgmTimer=null,bgmStep=0;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,vol,delay,slide){
+  if(!save.settings.se)return;var ac=audio();if(!ac)return;
+  var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"square";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(vol||0.06,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+}
+var sfx={
+  click:function(){tone(660,0.07,"square",0.045);},
+  capture:function(){tone(520,0.1,"square",0.06,0,880);},
+  steal:function(){tone(300,0.14,"sawtooth",0.06,0,620);},
+  special:function(){[660,880,1320].forEach(function(f,i){tone(f,0.16,"triangle",0.08,i*0.07);});},
+  denied:function(){tone(160,0.16,"sawtooth",0.05);},
+  turn:function(){tone(440,0.12,"triangle",0.07);tone(660,0.14,"triangle",0.07,0.1);},
+  ai:function(){tone(240,0.09,"square",0.035,0,180);},
+  win:function(){[523,659,784,1046].forEach(function(f,i){tone(f,0.28,"triangle",0.09,i*0.13);});},
+  lose:function(){[392,330,262,196].forEach(function(f,i){tone(f,0.3,"triangle",0.08,i*0.15);});}
+};
+var BGM_NOTES=[110,0,110,0,131,0,110,0,98,0,98,0,147,0,131,0];
+function bgmTick(){
+  if(!save.settings.bgm||!AC)return;
+  var f=BGM_NOTES[bgmStep%BGM_NOTES.length];bgmStep++;
+  if(f){var ac=AC,t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type="triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(0.055,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.45);}
+  if(bgmStep%16===0){[440,554,659].forEach(function(pf){var ac2=AC,t2=ac2.currentTime,o2=ac2.createOscillator(),g2=ac2.createGain();
+    o2.type="sine";o2.frequency.value=pf;g2.gain.setValueAtTime(0.016,t2);
+    g2.gain.exponentialRampToValueAtTime(0.0001,t2+3.4);o2.connect(g2);g2.connect(ac2.destination);o2.start(t2);o2.stop(t2+3.5);});}
+}
+function bgmStart(){audio();if(bgmTimer||!save.settings.bgm)return;bgmTimer=setInterval(bgmTick,300);}
+function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+function buzz(ms){if(save.settings.vibe&&navigator.vibrate)navigator.vibrate(ms);}
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id);}
+function mulberry(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
+  var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function fmtTime(sec){var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+
+/* viewport height tracking (one-screen game) */
+function fitApp(){var h=window.visualViewport?window.visualViewport.height:window.innerHeight;
+  document.documentElement.style.setProperty("--app-h",h+"px");}
+window.addEventListener("resize",fitApp);
+if(window.visualViewport)window.visualViewport.addEventListener("resize",fitApp);
+fitApp();
+
+/* ================= constants ================= */
+var N=11, MAX_EN=10, BASE_REGEN=4, START_EN=6;
+var SP={
+  energy:{icon:"⚡",name:"ENERGY BASE",desc:"所有中、ターン回復+1（最大+3）"},
+  command:{icon:"◆",name:"COMMAND BASE",desc:"ポイント5。同点判定とスコアで有利"},
+  defense:{icon:"⬢",name:"DEFENSE BASE",desc:"奪うコスト+2、隣の敵マスも+1"},
+  radar:{icon:"◎",name:"RADAR BASE",desc:"周囲3マスの特殊マスが光り、奪うコスト-1"}
+};
+var STAGES=[
+ {name:"初陣",diff:"easy",turns:14,sp:{energy:2,command:2,defense:2,radar:2},obj:"lead",desc:"EASY・14ターン。まずは領域で上回ろう"},
+ {name:"補給線",diff:"easy",turns:16,sp:{energy:4,command:2,defense:2,radar:2},obj:"lead",desc:"EASY・16ターン。⚡を取って拡大を加速"},
+ {name:"司令部争奪",diff:"normal",turns:18,sp:{energy:2,command:6,defense:2,radar:2},obj:"command2",desc:"NORMAL・18ターン。◆COMMANDを2つ確保せよ"},
+ {name:"鉄壁",diff:"normal",turns:18,sp:{energy:4,command:2,defense:6,radar:2},obj:"lead",desc:"NORMAL・18ターン。⬢防衛拠点の壁を崩せ"},
+ {name:"レーダー網",diff:"normal",turns:20,sp:{energy:4,command:4,defense:2,radar:6},obj:"territory45",desc:"NORMAL・20ターン。45マスを支配せよ"},
+ {name:"電撃戦",diff:"hard",turns:14,sp:{energy:4,command:4,defense:2,radar:2},obj:"lead",desc:"HARD・14ターン。短期決戦で先手を取れ"},
+ {name:"包囲網",diff:"hard",turns:20,sp:{energy:4,command:4,defense:4,radar:2},obj:"command2",desc:"HARD・20ターン。◆COMMANDを2つ確保せよ"},
+ {name:"AREA 51 決戦",diff:"hard",turns:24,sp:{energy:4,command:4,defense:4,radar:4},obj:"hq",desc:"HARD・24ターン。敵本拠地★を陥落させよ"}
+];
+var OBJ_TEXT={lead:"終了時に領域で上回る",command2:"◆COMMANDを2つ確保",territory45:"45マスを支配",hq:"敵本拠地を陥落"};
+
+/* ================= game state ================= */
+var G=null, gameSeq=0;
+var setupMode="quick", setupDiff="normal";
+
+function idx(x,y){return y*N+x;}
+function xy(i){return{x:i%N,y:Math.floor(i/N)};}
+function neighbors(i){var p=xy(i),r=[];
+  if(p.x>0)r.push(i-1);if(p.x<N-1)r.push(i+1);
+  if(p.y>0)r.push(i-N);if(p.y<N-1)r.push(i+N);return r;}
+function dist(a,b){var p=xy(a),q=xy(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y);}
+
+function genMap(seed,spCounts){
+  var rnd=mulberry(seed),cells=[];
+  for(var i=0;i<N*N;i++)cells.push({owner:0,type:"normal"});
+  var pairs=[[[1,9],[9,1]],[[1,1],[9,9]],[[1,5],[9,5]],[[5,9],[5,1]]];
+  var pr=pairs[Math.floor(rnd()*pairs.length)];
+  var hqP=idx(pr[0][0],pr[0][1]),hqA=idx(pr[1][0],pr[1][1]);
+  [[hqP,1],[hqA,2]].forEach(function(h){
+    cells[h[0]].owner=h[1];cells[h[0]].type="hq";
+    neighbors(h[0]).forEach(function(n){cells[n].owner=h[1];});
+  });
+  function free(i){return cells[i].owner===0&&cells[i].type==="normal"&&dist(i,hqP)>=3&&dist(i,hqA)>=3;}
+  function placePair(type){
+    for(var t=0;t<300;t++){
+      var x=Math.floor(rnd()*N),y=Math.floor(rnd()*N),i=idx(x,y),m=idx(N-1-x,N-1-y);
+      if(i===m||!free(i)||!free(m))continue;
+      var ok=true;
+      for(var j=0;j<N*N;j++)if(cells[j].type!=="normal"&&cells[j].type!=="hq"&&(dist(i,j)<2||dist(m,j)<2))ok=false;
+      if(!ok)continue;
+      cells[i].type=type;cells[m].type=type;return true;
+    }
+    return false;
+  }
+  ["energy","command","defense","radar"].forEach(function(type){
+    var pairsN=Math.floor((spCounts[type]||0)/2);
+    for(var k=0;k<pairsN;k++)placePair(type);
+  });
+  for(var a=0;a<4;a++)placePair("armor");
+  return{cells:cells,hqP:hqP,hqA:hqA};
+}
+
+function newGame(mode,diff,stageIdx,seed){
+  gameSeq++;
+  var cfg={turns:20,sp:{energy:4,command:4,defense:4,radar:4},obj:"lead"};
+  if(mode==="campaign"){var st=STAGES[stageIdx];cfg={turns:st.turns,sp:st.sp,obj:st.obj};diff=st.diff;}
+  if(mode==="endless"){cfg.turns=0;}
+  var map=genMap(seed,cfg.sp);
+  G={id:gameSeq,mode:mode,diff:diff,stage:stageIdx,seed:seed,obj:cfg.obj,
+     cells:map.cells,hqP:map.hqP,hqA:map.hqA,
+     turn:1,maxTurns:cfg.turns,energy:[0,START_EN,START_EN],
+     phase:"player",over:false,startAt:Date.now(),lastCell:-1,wave:1,scoreBase:0,recorded:false};
+  show("scr-game");
+  setInfo(mode==="campaign"
+    ? "STAGE "+(stageIdx+1)+"「"+STAGES[stageIdx].name+"」― クリア条件：<b>"+OBJ_TEXT[cfg.obj]+"</b>"
+    : mode==="endless" ? "ENDLESS WAVE 1 ― 本拠地を守り、領域を広げ続けろ。75マス支配で次のWAVEへ。"
+    : mode==="daily" ? "DAILY "+todayStr()+" ― 今日のマップ。20ターンで勝負！"
+    : "光るマスをタップして領域を広げよう。敵本拠地★を奪えば即勝利！");
+  render();
+}
+
+function counts(){var c=[0,0,0];G.cells.forEach(function(cell){c[cell.owner]++;});return c;}
+function points(owner){var s=0;G.cells.forEach(function(cell){
+  if(cell.owner!==owner)return;
+  s+=cell.type==="command"?5:(SP[cell.type]||cell.type==="armor")?2:1;});return s;}
+function specialCount(owner,type){var s=0;G.cells.forEach(function(cell){
+  if(cell.owner===owner&&SP[cell.type]&&(!type||cell.type===type))s++;});return s;}
+function regenOf(owner){return BASE_REGEN+Math.min(3,specialCount(owner,"energy"));}
+function frontier(owner){
+  var set={};
+  G.cells.forEach(function(cell,i){
+    if(cell.owner!==owner)return;
+    neighbors(i).forEach(function(n){if(G.cells[n].owner!==owner)set[n]=true;});
+  });
+  return Object.keys(set).map(Number);
+}
+function costOf(i,actor){
+  var cell=G.cells[i];
+  if(cell.owner===actor)return null;
+  var enemy=actor===1?2:1,c;
+  if(cell.type==="hq")c=6;
+  else{
+    c=cell.owner===0?1:3;
+    if(SP[cell.type])c+=1;
+    if(cell.type==="armor")c+=1;
+    if(cell.type==="defense"&&cell.owner===enemy)c+=2;
+    if(cell.owner===enemy&&neighbors(i).some(function(n){
+      return G.cells[n].owner===enemy&&G.cells[n].type==="defense";}))c+=1;
+    if(SP[cell.type]){
+      var radarNear=G.cells.some(function(rc,ri){
+        return rc.owner===actor&&rc.type==="radar"&&dist(ri,i)<=3;});
+      if(radarNear)c-=1;
+    }
+  }
+  return Math.max(1,c);
+}
+function radarHighlighted(i){
+  if(!SP[G.cells[i].type]||G.cells[i].owner===1)return false;
+  return G.cells.some(function(rc,ri){return rc.owner===1&&rc.type==="radar"&&dist(ri,i)<=3;});
+}
+function cellName(i){
+  var cell=G.cells[i];
+  if(cell.type==="hq")return (cell.owner===1?"あなたの":"敵の")+"本拠地 ★";
+  if(SP[cell.type])return SP[cell.type].icon+" "+SP[cell.type].name;
+  if(cell.type==="armor")return "要塞マス ▦";
+  return "通常マス";
+}
+function ownerName(o){return o===1?"あなた":o===2?"AI":"中立";}
+
+/* ================= render ================= */
+function render(){
+  if(!G)return;
+  var c=counts();
+  $("hud-me").textContent=c[1];$("hud-ai").textContent=c[2];
+  if(G.mode==="endless"){$("hud-turn-k").textContent="WAVE "+G.wave+" / TURN";$("hud-turn").textContent=G.turn;}
+  else{$("hud-turn-k").textContent="TURN";$("hud-turn").textContent=Math.min(G.turn,G.maxTurns)+"/"+G.maxTurns;}
+  $("bar-p").style.width=(c[1]/(N*N)*100)+"%";
+  $("bar-a").style.width=(c[2]/(N*N)*100)+"%";
+  var pips=$("pips");pips.innerHTML="";
+  for(var k=0;k<MAX_EN;k++){var d=document.createElement("div");
+    d.className="pip"+(k<G.energy[1]?" on":"");pips.appendChild(d);}
+  $("regen-label").innerHTML="次ターン <b>+"+regenOf(1)+"</b>";
+  $("status-mode").textContent=(G.mode==="campaign"?"STAGE "+(G.stage+1):G.mode.toUpperCase())+" / "+G.diff.toUpperCase();
+  $("status-pt").innerHTML="POINT <b>"+points(1)+"</b> - <b>"+points(2)+"</b>";
+  $("status-sp").innerHTML="特殊 <b>"+specialCount(1)+"</b> - <b>"+specialCount(2)+"</b>";
+  var canSet={};
+  if(G.phase==="player"&&!G.over)frontier(1).forEach(function(i){
+    var cost=costOf(i,1);if(cost!==null&&cost<=G.energy[1])canSet[i]=cost;});
+  var board=$("board");board.innerHTML="";
+  G.cells.forEach(function(cell,i){
+    var b=document.createElement((i in canSet)||SP[cell.type]||cell.type==="hq"?"button":"div");
+    var cls="cell "+(cell.owner===1?"p":cell.owner===2?"a":"neutral");
+    if(cell.type==="armor"&&cell.owner===0)cls+=" armor";
+    if(SP[cell.type])cls+=" sp-"+cell.type;
+    if(cell.type==="hq")cls+=" hq";
+    if(i in canSet)cls+=" can"+(cell.owner===2?" steal":"");
+    if(radarHighlighted(i))cls+=" radar-hl";
+    if(i===G.lastCell)cls+=" just";
+    b.className=cls;
+    if(b.tagName==="BUTTON")b.setAttribute("role","gridcell");
+    var icon=cell.type==="hq"?"★":SP[cell.type]?SP[cell.type].icon:cell.type==="armor"?"▦":"";
+    b.innerHTML=(icon?'<span class="ic">'+icon+"</span>":"")+
+      ((i in canSet)?'<span class="cost">'+canSet[i]+"</span>":"");
+    if(b.tagName==="BUTTON")b.setAttribute("aria-label",cellName(i)+" "+ownerName(cell.owner)+((i in canSet)?" コスト"+canSet[i]:""));
+    b.addEventListener("click",function(){onCell(i,b);});
+    board.appendChild(b);
+  });
+  var anyCan=Object.keys(canSet).length>0;
+  var endBtn=$("end-turn");
+  endBtn.disabled=G.phase!=="player"||G.over;
+  endBtn.classList.toggle("urge",G.phase==="player"&&!G.over&&!anyCan);
+  endBtn.textContent=G.phase==="ai"?"AI行動中…":"ターン終了 ▶";
+  var ph=$("phase-label");
+  ph.textContent=G.over?"終了":G.phase==="ai"?"AIの番":"あなたの番";
+  ph.classList.toggle("ai",G.phase==="ai");
+}
+function setInfo(html){$("info-line").innerHTML=html;}
+
+/* ================= player actions ================= */
+function onCell(i,el){
+  if(!G||G.over||G.phase!=="player")return;
+  audio();
+  var cell=G.cells[i];
+  var isFront=frontier(1).indexOf(i)>=0;
+  if(cell.owner===1||!isFront){
+    sfx.click();
+    var extra=cell.type==="hq"?"奪えば即勝利。コスト6。"
+      :SP[cell.type]?SP[cell.type].desc+"。"
+      :cell.type==="armor"?"奪うコスト+1、ポイント2。":"ポイント1。";
+    setInfo("<b>"+cellName(i)+"</b>（"+ownerName(cell.owner)+"）"+extra+
+      (cell.owner!==1&&!isFront?" 隣り合うまで奪えない。":""));
+    return;
+  }
+  var cost=costOf(i,1);
+  if(cost>G.energy[1]){
+    sfx.denied();el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+    setInfo("<b>"+cellName(i)+"</b> はエネルギー <b>"+cost+"</b> 必要（残り"+G.energy[1]+"）。ターン終了で回復しよう。");
+    return;
+  }
+  capture(i,1,cost);
+}
+function capture(i,actor,cost){
+  var cell=G.cells[i],wasEnemy=cell.owner!==0&&cell.owner!==actor;
+  G.energy[actor]-=cost;cell.owner=actor;G.lastCell=i;
+  if(actor===1){
+    if(cell.type==="hq"){sfx.special();buzz(200);}
+    else if(SP[cell.type]){sfx.special();buzz(60);
+      setInfo("<b>"+cellName(i)+"</b> を確保！ "+SP[cell.type].desc+"。");}
+    else if(wasEnemy){sfx.steal();setInfo("敵のマスを奪った！（-"+cost+"⚡）");}
+    else{sfx.capture();setInfo("領域を拡大。（-"+cost+"⚡ 残り"+G.energy[1]+"）");}
+  }else{
+    sfx.ai();
+    setInfo("AIが <b>"+cellName(i)+"</b> を"+(wasEnemy?"奪った":"確保した")+"。");
+  }
+  render();
+  checkEnd(actor,i);
+}
+function checkEnd(actor,i){
+  if(G.over)return true;
+  if(G.cells[i].type==="hq"){
+    if(actor===1)finish(true,"敵本拠地を陥落させた！");
+    else finish(false,"本拠地を陥落させられた…");
+    return true;
+  }
+  if(G.mode==="campaign"&&actor===1){
+    if(G.obj==="command2"&&specialCount(1,"command")>=2){finish(true,"◆COMMANDを2つ確保した！");return true;}
+    if(G.obj==="territory45"&&counts()[1]>=45){finish(true,"45マスを支配した！");return true;}
+  }
+  if(G.mode==="endless"&&actor===1&&counts()[1]>=75){nextWave();return true;}
+  return false;
+}
+function nextWave(){
+  G.scoreBase+=scoreNow(true);
+  G.wave++;G.turn=1;
+  var diff=G.wave>=3?"hard":G.wave>=2?"normal":G.diff;
+  G.diff=diff;
+  var map=genMap((Math.random()*1e9)|0,{energy:4,command:4,defense:4,radar:4});
+  G.cells=map.cells;G.hqP=map.hqP;G.hqA=map.hqA;
+  G.energy=[0,START_EN,START_EN];G.lastCell=-1;G.phase="player";
+  sfx.win();buzz(120);
+  setInfo("<b>WAVE "+G.wave+"</b> 突入！ AIは"+diff.toUpperCase()+"。スコアは引き継がれる。");
+  render();
+}
+$("end-turn").addEventListener("click",function(){
+  if(!G||G.over||G.phase!=="player")return;
+  audio();sfx.turn();aiTurn();
+});
+
+/* ================= AI ================= */
+function aiScore(i){
+  var cell=G.cells[i],cost=costOf(i,2),diff=G.diff;
+  var w={easy:{sp:0.15,steal:0.5,noise:3.2,path:0},
+         normal:{sp:2.2,steal:1.8,noise:0.7,path:0.35},
+         hard:{sp:3.2,steal:2.6,noise:0.18,path:0.7}}[diff];
+  var v=0;
+  v+=cell.owner===1?w.steal:1;
+  if(cell.type==="hq")v+=100;
+  if(SP[cell.type]){
+    v+=w.sp*(cell.type==="energy"?1.3:cell.type==="command"?1.25:cell.type==="defense"?0.9:0.8);
+    if(cell.owner===1)v+=w.sp*0.9; /* deny player's specials */
+  }
+  if(cell.type==="armor")v+=0.5;
+  var gain=0;
+  neighbors(i).forEach(function(n){if(G.cells[n].owner!==2&&n!==i)gain++;});
+  v+=gain*(diff==="hard"?0.42:diff==="normal"?0.28:0.08);
+  /* pathing: head for nearest unowned special / player HQ */
+  var best=99;
+  G.cells.forEach(function(c2,j){
+    if((SP[c2.type]&&c2.owner!==2)||j===G.hqP)best=Math.min(best,dist(i,j));
+  });
+  v+=Math.max(0,10-best)*w.path;
+  if(diff==="hard"&&cell.owner===1&&neighbors(i).some(function(n){return G.cells[n].type==="defense"&&G.cells[n].owner===1;}))v-=0.6;
+  v-=cost*(diff==="hard"?0.5:0.62);
+  v+=Math.random()*w.noise;
+  return v;
+}
+async function aiTurn(){
+  var myId=G.id;
+  G.phase="ai";render();
+  setInfo("AIの番 ― 敵の動きを見よ。");
+  await sleep(450);
+  if(!G||G.id!==myId||G.over)return;
+  G.energy[2]=Math.min(MAX_EN,G.energy[2]+regenOf(2));
+  var moves=0;
+  while(G&&G.id===myId&&!G.over){
+    var cands=frontier(2).filter(function(i){var c=costOf(i,2);return c!==null&&c<=G.energy[2];});
+    if(!cands.length)break;
+    if(G.diff==="easy"&&moves>=2&&Math.random()<0.45)break;
+    cands.sort(function(a,b){return aiScore(b)-aiScore(a);});
+    var pick=(G.diff==="easy"&&Math.random()<0.35)
+      ?cands[Math.floor(Math.random()*cands.length)]:cands[0];
+    capture(pick,2,costOf(pick,2));
+    moves++;
+    if(G.over)return;
+    await sleep(340);
+    if(!G||G.id!==myId)return;
+  }
+  if(!G||G.id!==myId||G.over)return;
+  /* turn advance */
+  if(G.maxTurns>0&&G.turn>=G.maxTurns){judge();return;}
+  G.turn++;
+  G.energy[1]=Math.min(MAX_EN,G.energy[1]+regenOf(1));
+  G.phase="player";G.lastCell=-1;
+  sfx.turn();
+  var left=G.maxTurns>0?"残り"+(G.maxTurns-G.turn+1)+"ターン。":"";
+  setInfo("あなたの番。エネルギー <b>"+G.energy[1]+"</b>。"+left);
+  render();
+}
+function judge(){
+  var c=counts(),p1=points(1),p2=points(2);
+  if(G.mode==="campaign"&&G.obj==="hq"){finish(false,"時間切れ ― 本拠地を落とせなかった…");return;}
+  if(G.mode==="campaign"&&G.obj==="command2"){finish(false,"時間切れ ― ◆COMMANDを2つ確保できなかった…");return;}
+  if(G.mode==="campaign"&&G.obj==="territory45"){finish(false,"時間切れ ― 45マスに届かなかった…");return;}
+  if(c[1]>c[2])finish(true,"領域 "+c[1]+" 対 "+c[2]+" で支配した！");
+  else if(c[1]<c[2])finish(false,"領域 "+c[1]+" 対 "+c[2]+" で押し切られた…");
+  else if(p1>p2)finish(true,"領域同数、ポイント "+p1+" 対 "+p2+" で判定勝ち！");
+  else if(p1<p2)finish(false,"領域同数、ポイント "+p1+" 対 "+p2+" で判定負け…");
+  else finish(null,"領域もポイントも完全同点。引き分け！");
+}
+
+/* ================= finish / score ================= */
+function scoreNow(won){
+  var c=counts();
+  return G.scoreBase+c[1]*100+points(1)*20+specialCount(1)*150+G.energy[1]*10+(won?1000:0);
+}
+function finish(won,reason){
+  if(G.over)return;
+  G.over=true;G.phase="done";render();
+  var c=counts(),score=scoreNow(won===true);
+  var isNewBest=false;
+  if(!G.recorded){
+    G.recorded=true;
+    var s=save.stats;s.plays++;
+    if(won===true){s.wins++;s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);}
+    else if(won===false){s.losses++;s.streak=0;}
+    else{s.draws++;s.streak=0;}
+    if(score>s.best){s.best=score;isNewBest=true;}
+    if(G.mode==="endless"&&score>s.endlessBest)s.endlessBest=score;
+    if(G.mode==="daily"){
+      if(s.dailyDate!==todayStr()){s.dailyDate=todayStr();s.dailyBest=score;}
+      else if(score>s.dailyBest)s.dailyBest=score;
+    }
+    if(G.mode==="campaign"&&won===true){
+      if(save.campaign.cleared.indexOf(G.stage)<0)save.campaign.cleared.push(G.stage);
+      save.campaign.unlocked=Math.max(save.campaign.unlocked,Math.min(STAGES.length,G.stage+2));
+    }
+    save.history.unshift({d:todayStr(),
+      mode:G.mode==="campaign"?"STAGE "+(G.stage+1):G.mode.toUpperCase(),
+      res:won===true?"WIN":won===false?"LOSE":"DRAW",score:score,p:c[1],a:c[2]});
+    save.history=save.history.slice(0,12);
+    persist();
+  }
+  if(won===true){sfx.win();buzz([80,60,160]);}
+  else if(won===false){sfx.lose();buzz(220);}
+  else sfx.turn();
+  var word=$("res-word");
+  word.textContent=won===true?"WIN":won===false?"LOSE":"DRAW";
+  word.className="result-word "+(won===true?"win":won===false?"lose":"draw");
+  $("res-reason").textContent=reason;
+  $("res-best").style.display=isNewBest?"block":"none";
+  $("res-me").textContent=c[1];$("res-ai").textContent=c[2];
+  $("res-score").textContent=score.toLocaleString();
+  $("res-pt").textContent=points(1);
+  $("res-sp").textContent=specialCount(1);
+  $("res-time").textContent=fmtTime(Math.round((Date.now()-G.startAt)/1000));
+  var hasNext=G.mode==="campaign"&&won===true&&G.stage+1<STAGES.length;
+  $("btn-next").style.display=hasNext?"block":"none";
+  $("btn-retry").textContent=G.mode==="campaign"?"このステージを再挑戦 ▶":"もう1回 ▶";
+  setTimeout(function(){$("ov-result").classList.add("active");},650);
+}
+
+/* ================= screens ================= */
+function show(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("active",s.id===id);});
+  if(id==="scr-title")renderTitle();
+  if(id==="scr-campaign")renderCampaign();
+  if(id==="scr-record")renderRecord();
+  if(id==="scr-settings")renderToggles();
+}
+document.querySelectorAll("[data-back]").forEach(function(b){
+  b.addEventListener("click",function(){sfx.click();show("scr-title");});
+});
+function renderTitle(){
+  var s=save.stats;
+  $("title-stats").innerHTML=
+    '<span class="chip">BEST <b>'+s.best.toLocaleString()+"</b></span>"+
+    '<span class="chip">戦績 <b>'+s.wins+"勝 "+s.losses+"敗</b></span>"+
+    (s.streak>=2?'<span class="chip">🔥 <b>'+s.streak+"連勝中</b></span>":"")+
+    '<span class="chip">CAMPAIGN <b>'+save.campaign.cleared.length+"/"+STAGES.length+"</b></span>";
+  $("daily-desc").textContent="今日のマップ（"+todayStr()+"）"+
+    (s.dailyDate===todayStr()?" ― 本日BEST "+s.dailyBest.toLocaleString():"");
+}
+function openSetup(mode){
+  setupMode=mode;
+  $("setup-title").textContent=mode==="endless"?"ENDLESS":"QUICK GAME";
+  $("setup-desc").innerHTML=mode==="endless"
+    ?"ターン制限なし。本拠地★を奪われたら終了。<b style='color:var(--text)'>75マス</b>支配で次のWAVE（AIが強くなる）へ進み、スコアが積み上がる。自己ベスト <b style='color:var(--gold)'>"+save.stats.endlessBest.toLocaleString()+"</b>"
+    :"<b style='color:var(--text)'>20ターン</b>終了時に領域が多い方の勝ち。同数ならポイント判定。敵本拠地★を奪えば即勝利。マップは毎回ランダム生成。";
+  show("scr-setup");
+}
+$("btn-play").addEventListener("click",function(){audio();sfx.click();bgmStart();openSetup("quick");});
+$("btn-endless").addEventListener("click",function(){audio();sfx.click();bgmStart();openSetup("endless");});
+$("btn-campaign").addEventListener("click",function(){audio();sfx.click();bgmStart();show("scr-campaign");});
+$("btn-record").addEventListener("click",function(){audio();sfx.click();show("scr-record");});
+$("btn-settings").addEventListener("click",function(){audio();sfx.click();show("scr-settings");});
+$("btn-daily").addEventListener("click",function(){
+  audio();sfx.click();bgmStart();
+  newGame("daily","normal",0,hashStr("area51-"+todayStr()));
+});
+$("diff-grid").addEventListener("click",function(e){
+  var card=e.target.closest(".diff-card");if(!card)return;
+  setupDiff=card.getAttribute("data-diff");sfx.click();
+  document.querySelectorAll(".diff-card").forEach(function(c){
+    c.classList.toggle("sel",c.getAttribute("data-diff")===setupDiff);});
+});
+$("btn-start").addEventListener("click",function(){
+  audio();sfx.special();bgmStart();
+  newGame(setupMode,setupDiff,0,(Math.random()*1e9)|0);
+});
+
+/* campaign */
+function renderCampaign(){
+  var grid=$("stage-grid");grid.innerHTML="";
+  STAGES.forEach(function(st,i){
+    var locked=i+1>save.campaign.unlocked;
+    var cleared=save.campaign.cleared.indexOf(i)>=0;
+    var b=document.createElement("button");
+    b.className="stage"+(locked?" locked":"")+(cleared?" cleared":"");
+    b.innerHTML='<span class="badge">'+(cleared?"✓ CLEAR":locked?"🔒":"")+"</span>"+
+      '<div class="no">STAGE '+(i+1)+'</div><div class="nm">'+st.name+"</div>"+
+      '<div class="ds">'+st.desc+"<br>条件："+OBJ_TEXT[st.obj]+"</div>";
+    b.addEventListener("click",function(){
+      if(locked){sfx.denied();return;}
+      audio();sfx.special();bgmStart();
+      newGame("campaign",st.diff,i,(Math.random()*1e9)|0);
+    });
+    grid.appendChild(b);
+  });
+}
+
+/* record */
+var TITLES=[
+ {name:"新兵",cond:"1回プレイ",ok:function(s){return s.plays>=1;}},
+ {name:"初勝利",cond:"1勝",ok:function(s){return s.wins>=1;}},
+ {name:"常勝司令官",cond:"10勝",ok:function(s){return s.wins>=10;}},
+ {name:"連勝街道",cond:"5連勝",ok:function(s){return s.bestStreak>=5;}},
+ {name:"スコアハンター",cond:"BEST 8,000",ok:function(s){return s.best>=8000;}},
+ {name:"エンドレス生存者",cond:"ENDLESS 10,000",ok:function(s){return s.endlessBest>=10000;}},
+ {name:"キャンペーン制覇",cond:"全8ステージクリア",ok:function(s){return save.campaign.cleared.length>=STAGES.length;}},
+ {name:"AREA 51 の支配者",cond:"30勝",ok:function(s){return s.wins>=30;}}
+];
+function renderRecord(){
+  var s=save.stats,rate=s.plays?Math.round(s.wins/s.plays*100):0;
+  var items=[[s.best.toLocaleString(),"最高スコア"],[s.plays,"総プレイ"],[rate+"%","勝率"],
+    [s.wins,"勝利"],[s.losses,"敗北"],[s.bestStreak,"最高連勝"],
+    [s.endlessBest.toLocaleString(),"ENDLESS BEST"],
+    [save.campaign.cleared.length+"/"+STAGES.length,"クリア済み"],
+    [s.streak,"現在の連勝"]];
+  $("record-stats").innerHTML=items.map(function(it){
+    return '<div class="stat"><div class="v">'+it[0]+'</div><div class="k">'+it[1]+"</div></div>";}).join("");
+  $("title-list").innerHTML=TITLES.map(function(t){
+    var got=t.ok(s);
+    return '<div class="title-row'+(got?"":" locked")+'"><span>'+(got?"🏅 ":"🔒 ")+t.name+
+      '</span><span class="cond">'+t.cond+"</span></div>";}).join("");
+  $("history-list").innerHTML=save.history.length?save.history.map(function(h){
+    return '<div class="hist-row"><span>'+h.d+" "+h.mode+'</span><span class="'+
+      (h.res==="WIN"?"win":h.res==="LOSE"?"lose":"draw")+'">'+h.res+"</span><span>"+
+      h.p+"-"+h.a+"</span><span>"+h.score.toLocaleString()+"</span></div>";}).join("")
+    :'<div style="color:var(--sub);font-size:13px">まだ戦いがありません。PLAYから出撃しよう。</div>';
+}
+
+/* settings */
+function renderToggles(){
+  [["tg-se",save.settings.se],["tg-se2",save.settings.se],
+   ["tg-bgm",save.settings.bgm],["tg-bgm2",save.settings.bgm],
+   ["tg-vibe",save.settings.vibe]].forEach(function(pair){
+    var el=$(pair[0]);if(!el)return;
+    el.classList.toggle("on",pair[1]);el.textContent=pair[1]?"ON":"OFF";});
+}
+function bindToggle(id,key){
+  $(id).addEventListener("click",function(){
+    save.settings[key]=!save.settings[key];persist();renderToggles();
+    if(key==="bgm"){if(save.settings.bgm)bgmStart();else bgmStop();}
+    if(save.settings.se)sfx.click();
+  });
+}
+bindToggle("tg-se","se");bindToggle("tg-se2","se");
+bindToggle("tg-bgm","bgm");bindToggle("tg-bgm2","bgm");
+bindToggle("tg-vibe","vibe");
+var resetArmed=false;
+$("btn-reset").addEventListener("click",function(){
+  if(!resetArmed){resetArmed=true;this.textContent="本当に消す？ もう一度タップで削除";
+    setTimeout(function(){resetArmed=false;$("btn-reset").textContent="戦績・進行データをすべて消す";},3500);return;}
+  save=defaultSave();persist();resetArmed=false;
+  this.textContent="削除しました";renderToggles();sfx.lose();
+});
+
+/* pause / result buttons */
+$("btn-pause").addEventListener("click",function(){sfx.click();renderToggles();$("ov-pause").classList.add("active");});
+$("btn-resume").addEventListener("click",function(){sfx.click();$("ov-pause").classList.remove("active");});
+$("btn-restart").addEventListener("click",function(){
+  $("ov-pause").classList.remove("active");sfx.click();
+  if(!G)return;
+  var seed=G.mode==="daily"?G.seed:(Math.random()*1e9)|0;
+  newGame(G.mode,G.diff,G.stage,seed);
+});
+$("btn-quit").addEventListener("click",function(){
+  $("ov-pause").classList.remove("active");gameSeq++;
+  if(G&&!G.over&&G.mode==="endless"){finish(false,"作戦を終了した。");}
+  else{G=null;show("scr-title");}
+});
+$("btn-retry").addEventListener("click",function(){
+  $("ov-result").classList.remove("active");sfx.click();
+  var seed=G.mode==="daily"?G.seed:(Math.random()*1e9)|0;
+  newGame(G.mode,G.diff,G.stage,seed);
+});
+$("btn-next").addEventListener("click",function(){
+  $("ov-result").classList.remove("active");sfx.click();
+  newGame("campaign",STAGES[G.stage+1].diff,G.stage+1,(Math.random()*1e9)|0);
+});
+$("btn-to-title").addEventListener("click",function(){
+  $("ov-result").classList.remove("active");sfx.click();G=null;show("scr-title");
+});
+document.addEventListener("pointerdown",function(){audio();if(save.settings.bgm)bgmStart();},{once:true});
+
+renderTitle();renderToggles();
+</script>
+</body>
+</html>
